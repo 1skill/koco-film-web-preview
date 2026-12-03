@@ -1,8 +1,8 @@
-#capture{position:absolute;inset:0;isolation:isolate;overflow:hidden;pointer-events:none;--kc-scene:url('assets/capture/street.webp')}
+#capture{position:absolute;inset:0;isolation:isolate;overflow:hidden;pointer-events:none;--kc-scene:url('assets/capture/street-eye.jpg')}
 .kc-bg,.kc-shade{position:absolute;inset:0;pointer-events:none}
-.kc-bg{background-size:cover;background-position:center 56%;filter:blur(7px) saturate(.83);transform:scale(1.04)}
-.kc-bg-eye{background-image:url('assets/capture/street.webp')}
-.kc-bg-low{background-image:url('assets/capture/waist.webp');opacity:0;transition:opacity .65s}
+.kc-bg{background-size:cover;background-position:center 56%;filter:blur(7px);transform:scale(1.04)}
+.kc-bg-eye{background-image:url('assets/capture/street-eye.jpg')}
+.kc-bg-low{opacity:0;transition:opacity .65s}
 .kc-waist .kc-bg-low{opacity:1}
 .kc-shade{background:linear-gradient(90deg,rgba(20,15,8,.83) 0%,rgba(31,19,11,.63) 30%,rgba(32,22,12,.21) 65%,rgba(23,17,12,.26) 100%),linear-gradient(0deg,rgba(10,9,7,.57),transparent 38%,transparent 80%,rgba(14,11,9,.28))}
 .kc-product{position:absolute;left:71%;top:53%;transform:translate(-50%,-50%);width:min(44vw,710px,68svh);display:grid;justify-items:center;gap:clamp(15px,3vh,30px)}
@@ -16,7 +16,7 @@
 .kc-photo{position:absolute;background-image:var(--kc-scene);background-size:cover;background-position:center;overflow:hidden}
 .kc-eye-window{left:16.65%;top:29.8%;width:45.8%;height:46%;border-radius:4%}
 .kc-deck{top:100%;transform:perspective(900px) rotateX(-89deg);transform-origin:top center;opacity:0;transition:transform .7s,opacity .35s;border-radius:5% / 8%}
-.kc-deck-screen{background-image:url('assets/capture/deck.webp')}
+.kc-low-ready .kc-deck-screen{background-image:url('assets/capture/deck.webp')}
 .kc-low-window{left:4.22%;top:13.88%;height:71.3%;width:75.1%;border-radius:2%}
 .kc-waist .kc-duo{transform:translateY(-21%) perspective(950px) rotateY(-10deg) rotateZ(-3deg) scale(.79)}
 .kc-waist .kc-deck{transform:perspective(850px) rotateX(59deg);opacity:1}
@@ -35,8 +35,10 @@
 @media(max-width:760px) and (orientation:portrait){
  .kc-product{left:50%;top:65%;width:min(86vw,50svh);gap:14px}
  .kc-shade{background:linear-gradient(180deg,#211506ab 0%,#27190e85 36%,#25170d60 70%,#140f0bc2)}
- .kc-bg{background-position:61% 50%;filter:blur(5px) saturate(.78)}
+ .kc-bg{background-position:61% 50%;filter:blur(5px)}
  .kc-device-switch{min-height:40px}
 }
 @media(max-height:520px) and (orientation:landscape){.kc-product{width:min(40vw,75svh);gap:10px}.kc-device-switch{min-height:36px}}
 @media(prefers-reduced-motion:reduce){#capture *{transition:none!important}}
+
+.kc-low-ready .kc-bg-low{background-image:url('assets/capture/street-low.jpg')}

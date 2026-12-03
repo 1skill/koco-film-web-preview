@@ -1,9 +1,9 @@
 // Set the production URL here when the App Store listing is ready.
 const APP_STORE_URL = '';
 const one = selector => document.querySelector(selector);
-const ids = ['camera','waist','chamber','film-wall','film-detail','film-access','community'];
-const panels = ['.journey','.journey','#panel-film-wall','#panel-film-wall','#panel-film-detail','#panel-film-access','#panel-community'].map(one);
-const headings = ['.intro','.intro','.kf-head','.kf-head','.kf-detail-head','.kf-access-copy','.kw-intro'].map(one);
+const ids = ['camera','waist','chamber','chamber-open','film-wall','film-detail','film-access','film-ownership','community'];
+const panels = ['.journey','.journey','#panel-film-wall','#panel-film-wall','#panel-film-wall','#panel-film-detail','#panel-film-access','#panel-film-ownership','#panel-community'].map(one);
+const headings = ['.intro','.intro','.kf-head','.kf-head','.kf-head','.kf-detail-head','.kf-access-copy','.kf-insert','.kw-intro'].map(one);
 const stage = one('#stage');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const clamp = n => Math.min(1, Math.max(0, n));
@@ -37,7 +37,7 @@ const markers = ids.map((id,i) => {
   one('.track').append(button);
   return marker;
 });
-const imageGroups = [null,null,'.kf-case','.kf-shelf','.kf-pair','.kf-print','.kw-wall'];
+const imageGroups = [null,null,'.kf-case,.kf-cover,[data-roll=porto400]', '.kf-case,.kf-cover,[data-roll=porto400]', '.kf-shelf','.kf-pair','#panel-film-access .kf-print','#panel-film-ownership .kf-print','.kw-wall'];
 const decodedCapture = new Set();
 function decodeCapture(names, priority) {
   for (const name of names) {
@@ -45,21 +45,25 @@ function decodeCapture(names, priority) {
     decodedCapture.add(name);
     const image = new Image();
     image.fetchPriority = priority;
-    image.src = 'assets/capture/' + name + '.webp';
+    image.src = 'assets/capture/' + name;
     image.decode().catch(() => decodedCapture.delete(name));
   }
 }
 function prepare(i) {
-  if (i === 1) decodeCapture(['deck','waist'], 'auto');
+  if (i === 1) {
+    one('#capture').classList.add('kc-low-ready');
+    decodeCapture(['deck.webp','street-low.jpg'], 'auto');
+  }
   const selector = imageGroups[i];
   if (!selector) return;
-  const group = one(selector);
-  group.classList.add('prepared');
-  for (const img of group.querySelectorAll('img[data-src]')) {
-    img.loading = 'eager';
-    img.src = img.dataset.src;
-    delete img.dataset.src;
-    img.decode().catch(() => {});
+  for (const group of document.querySelectorAll(selector)) {
+    group.classList.add('prepared');
+    for (const img of group.querySelectorAll('img[data-src]')) {
+      img.loading = 'eager';
+      img.src = img.dataset.src;
+      delete img.dataset.src;
+      img.decode().catch(() => {});
+    }
   }
 }
 const nearby = new IntersectionObserver(entries => {
@@ -71,7 +75,7 @@ const nearby = new IntersectionObserver(entries => {
   }
 });
 markers.forEach(marker => nearby.observe(marker));
-decodeCapture(['outer','street'], 'high');
+decodeCapture(['outer.webp','street-eye.jpg'], 'high');
 
 let current = -1;
 let preparedSegment = -1;
@@ -83,46 +87,49 @@ shared.className = 'shared-photo';
 shared.hidden = true;
 stage.append(shared);
 const dailyPhoto = one('.kf-daily-photo');
+const insertPhoto = one('#panel-film-ownership .kf-daily-photo');
+const scroller = one('.kf-scroll');
+const rack = one('.kf-shelf');
+function centerShelf() { scroller.scrollLeft = (rack.offsetWidth - scroller.clientWidth)/2; }
 const tile = one('.kw-lead img');
 function measure() {
   segmentHeight = markers[0].getBoundingClientRect().height;
   const origin = stage.getBoundingClientRect();
-  photoPath = [dailyPhoto,tile].map((img,i) => {
+  if (current !== 4) centerShelf();
+  photoPath = [dailyPhoto,insertPhoto,tile].map((img,i) => {
     const box = img.getBoundingClientRect();
-    const scale = i ? 1.06 : 1;
+    const scale = i === 2 ? 1.06 : 1;
     return {x:box.x + box.width/2 - origin.x, y:box.y + box.height/2 - origin.y,
       w:img.offsetWidth * scale, h:img.offsetHeight * scale};
   });
-  shared.style.width = photoPath[0].w + 'px';
-  shared.style.height = photoPath[0].h + 'px';
 }
-function movePrint(p) {
+function movePrint(i,p) {
   const traveling = p > 0 && p < 1;
   shared.hidden = !traveling;
-  dailyPhoto.style.opacity = tile.style.opacity = traveling ? '0' : '1';
+  for (const photo of [dailyPhoto,insertPhoto,tile]) photo.style.opacity = traveling ? '0' : '1';
   if (!traveling) return;
-  if (!shared.hasAttribute('src')) shared.src = dailyPhoto.src;
-  const [a,b] = photoPath;
+  if (!shared.hasAttribute('src')) shared.src = insertPhoto.currentSrc || insertPhoto.src || insertPhoto.dataset.src;
+  const a = photoPath[i === 8 ? 1 : 0];
+  const b = photoPath[i === 8 ? 2 : 1];
   const mix = key => a[key] + (b[key] - a[key])*p;
-  shared.style.transform = `translate(${mix('x')-a.w/2}px,${mix('y')-a.h/2}px) rotate(${1.6-6.6*p}deg) scale(${mix('w')/a.w},${mix('h')/a.h})`;
+  shared.style.width = mix('w') + 'px';
+  shared.style.height = mix('h') + 'px';
+  shared.style.transform = `translate(${mix('x') - mix('w')/2}px,${mix('y') - mix('h')/2}px) rotate(${1.6-(i === 8 ? 6.6*p : 0)}deg)`;
 }
 function setScene(index) {
   current = index;
   document.body.dataset.scene = ids[index];
   panels.forEach(panel => panel.inert = panel !== panels[index]);
   const waist = Number(index === 1);
-  window.kocoCapture(waist);
   one('.hero').dataset.stage = waist;
-  one('#headline').innerHTML = t('hero'+waist);
-  one('#mode').textContent = t('mode'+waist);
-  window.showFilmShelf(index === 3);
-  one('#kf-wall-title').textContent = t(index === 3 ? 'wallTitle' : 'openTitle');
   one('#sceneName').textContent = t(ids[index]);
+  window.kocoCapture(waist);
+  window.showFilmShelf(ids[index]);
   [...one('.track').children].forEach((b,i) => b.setAttribute('aria-pressed', String(i === index)));
   one('#prev').disabled = index === 0;
   one('#next').disabled = index === ids.length-1;
   document.querySelectorAll('.top nav a').forEach((a,i) => {
-    if (i === (index < 2 ? 0 : index < 6 ? 1 : 2)) a.setAttribute('aria-current','location');
+    if (i === (index < 2 ? 0 : index < 8 ? 1 : 2)) a.setAttribute('aria-current','location');
     else a.removeAttribute('aria-current');
   });
 }
@@ -159,12 +166,13 @@ function render() {
   for (const h of new Set(headings)) h.style.opacity = h === headings[active] ? titleOpacity : 0;
   stage.style.setProperty('--camera-progress',reduced.matches ? 1 : clamp(distance/finish));
   stage.style.setProperty('--fold',i === 1 ? p : Number(i > 1));
-  stage.style.setProperty('--door',i === 2 ? interval(p,.24,1) : Number(i > 2));
-  stage.style.setProperty('--shelf',i === 3 ? p : Number(i > 3));
-  stage.style.setProperty('--case-opacity',i === 3 ? outgoing : Number(i < 3));
-  stage.style.setProperty('--shelf-opacity',i === 3 ? incoming : Number(i > 3));
-  stage.style.setProperty('--comparison',i === 4 ? interval(p,.25,.96) : 1);
-  movePrint(i === 6 ? p : 0);
+  stage.style.setProperty('--door',i === 3 ? p : Number(i > 3));
+  const zoom = i === 4 ? p : Number(i > 4);
+  stage.style.setProperty('--shelf',zoom);
+  stage.style.setProperty('--rack-alpha',interval(zoom,.18,.95));
+  stage.style.setProperty('--case-fade',interval(zoom,0,.48));
+  if (i < 4 || (i === 4 && p < 1)) centerShelf();
+  movePrint(i,i === 7 || i === 8 ? p : 0);
 }
 let pending = false;
 function schedule() {

@@ -11,9 +11,8 @@
         </div>
         <div class="kc-iphone" role="img" data-label="phoneAlt"><div class="kc-iphone-screen"><div class="kc-photo kc-phone-window"></div></div></div>
       </div>
-      <button class="kc-device-switch" type="button" aria-pressed="false"><span aria-hidden="true" class="kc-phone-icon"></span><span class="kc-switch-label" data-text="normal"></span><span aria-hidden="true" class="kc-switch-icon">⇄</span></button>
     </div>`;
-  const toggle = root.querySelector('button');
+  const toggle = document.querySelector('.kc-device-switch');
   const duo = root.querySelector('.kc-duo');
   const phone = root.querySelector('.kc-iphone');
   let normal = false;
@@ -23,19 +22,25 @@
     toggle.setAttribute('aria-pressed', String(normal));
     duo.setAttribute('aria-hidden', String(normal));
     phone.setAttribute('aria-hidden', String(!normal));
-    const label = root.querySelector('.kc-switch-label');
-    label.dataset.text = normal ? 'backDuo' : 'normal';
-    label.textContent = t(label.dataset.text);
+    toggle.textContent = t(normal ? 'backDuo' : 'normal');
+    const stage = Math.max(0,currentStage);
+    document.querySelector('#mode').textContent = t((normal ? 'phone' : 'mode') + stage);
+    document.querySelector('#headline').innerHTML = t(normal && stage ? 'lowTitle' : 'hero' + stage);
+    for (const [index,id] of ['camera','waist'].entries()) {
+      const marker = document.querySelector('.track [data-label="' + id + '"]');
+      if (marker) marker.setAttribute('aria-label',t(normal ? 'phone' + index : id));
+    }
+    if (['camera','waist'].includes(document.body.dataset.scene)) {
+      document.querySelector('#sceneName').textContent = t(normal ? 'phone' + stage : document.body.dataset.scene);
+    }
   }
   toggle.addEventListener('click', () => { normal = !normal; setDevice(); });
   window.kocoCapture = function(stage) {
-    if (stage === currentStage) return;
     currentStage = stage;
-    const low = stage === 1;
-    root.classList.toggle('kc-waist', low);
-    duo.dataset.label = low ? 'duo1' : 'duo0';
+    root.classList.toggle('kc-waist', Boolean(stage));
+    duo.dataset.label = 'duo' + stage;
     duo.setAttribute('aria-label', t(duo.dataset.label));
+    setDevice();
   };
-  setDevice();
   window.kocoCapture(0);
 })();
