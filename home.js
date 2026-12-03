@@ -1,92 +1,231 @@
+// Set the production URL here when the App Store listing is ready.
+const APP_STORE_URL = '';
 const one = selector => document.querySelector(selector);
-const scenes = [
-  ['camera','外屏横拍','.journey'], ['waist','腰平取景','.journey'],
-  ['chamber','打开胶卷仓','#film-wall'], ['film-wall','选择胶卷','#film-wall'],
-  ['film-detail','成片对比','#film-detail'], ['film-access','获得胶卷','#film-access'],
-  ['community','社区照片墙','#community']
+const ids = ['camera','waist','chamber','film-wall','film-detail','film-access','community'];
+const panels = ['.journey','.journey','#panel-film-wall','#panel-film-wall','#panel-film-detail','#panel-film-access','#panel-community'].map(one);
+const headings = ['.intro','.intro','.kf-head','.kf-head','.kf-detail-head','.kf-access-copy','.kw-intro'].map(one);
+const stage = one('#stage');
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const clamp = n => Math.min(1, Math.max(0, n));
+const interval = (n, start, end) => clamp((n - start) / (end - start));
+const finish = .72;
+const links = [
+  ['devices','devices.html'], ['rules','films-info.html'],
+  ['communityRules','https://willll.com/community-rules.html'],
+  ['privacy','https://willll.com/privacy.html'], ['terms','terms.html'],
+  ['support','https://willll.com/support.html']
 ];
-const panels = [...new Set(scenes.map(s => one(s[2])))];
-const track = one('.track');
-scenes.forEach((scene,i) => {
-  const button=document.createElement('button');
-  button.setAttribute('aria-label',scene[1]);
-  button.onclick=()=>showScene(i);
-  track.append(button);
-});
-let current=-1;
-function showScene(requested) {
-  const index=Math.max(0,Math.min(scenes.length-1,requested));
-  if(index===current)return;
-  const previous=current;
-  if ((previous===5 && index===6)||(previous===6 && index===5)) {
-    animateSharedPhoto(index===6);
+for (const nav of document.querySelectorAll('.footer-links,.info-links')) {
+  for (const [key, href] of links) {
+    const a = document.createElement('a');
+    a.href = href;
+    a.dataset.text = key;
+    nav.append(a);
   }
-  current=index;
-  const [id,label,selector]=scenes[index];
-  document.body.dataset.scene=id;
-  panels.forEach(panel=>{
-    const active=panel===one(selector);
-    panel.classList.toggle('visible',active);
-    panel.inert=!active;
+}
+const markers = ids.map((id,i) => {
+  const marker = document.createElement('div');
+  marker.dataset.index = i;
+  const anchor = document.createElement('span');
+  anchor.id = id;
+  anchor.style.top = (finish * 100) + '%';
+  marker.append(anchor);
+  one('#segments').append(marker);
+  const button = document.createElement('button');
+  button.dataset.label = id;
+  button.onclick = () => showScene(i);
+  one('.track').append(button);
+  return marker;
+});
+const imageGroups = [null,null,'.kf-case','.kf-shelf','.kf-pair','.kf-print','.kw-wall'];
+const decodedCapture = new Set();
+function decodeCapture(names, priority) {
+  for (const name of names) {
+    if (decodedCapture.has(name)) continue;
+    decodedCapture.add(name);
+    const image = new Image();
+    image.fetchPriority = priority;
+    image.src = 'assets/capture/' + name + '.webp';
+    image.decode().catch(() => decodedCapture.delete(name));
+  }
+}
+function prepare(i) {
+  if (i === 1) decodeCapture(['deck','waist'], 'auto');
+  const selector = imageGroups[i];
+  if (!selector) return;
+  const group = one(selector);
+  group.classList.add('prepared');
+  for (const img of group.querySelectorAll('img[data-src]')) {
+    img.loading = 'eager';
+    img.src = img.dataset.src;
+    delete img.dataset.src;
+    img.decode().catch(() => {});
+  }
+}
+const nearby = new IntersectionObserver(entries => {
+  for (const entry of entries) {
+    if (!entry.isIntersecting) continue;
+    const i = Number(entry.target.dataset.index);
+    prepare(i);
+    prepare(i + 1);
+  }
+});
+markers.forEach(marker => nearby.observe(marker));
+decodeCapture(['outer','street'], 'high');
+
+let current = -1;
+let preparedSegment = -1;
+let segmentHeight;
+let photoPath;
+const shared = document.createElement('img');
+shared.alt = '';
+shared.className = 'shared-photo';
+shared.hidden = true;
+stage.append(shared);
+const dailyPhoto = one('.kf-daily-photo');
+const tile = one('.kw-lead img');
+function measure() {
+  segmentHeight = markers[0].getBoundingClientRect().height;
+  const origin = stage.getBoundingClientRect();
+  photoPath = [dailyPhoto,tile].map((img,i) => {
+    const box = img.getBoundingClientRect();
+    const scale = i ? 1.06 : 1;
+    return {x:box.x + box.width/2 - origin.x, y:box.y + box.height/2 - origin.y,
+      w:img.offsetWidth * scale, h:img.offsetHeight * scale};
   });
-  window.kocoCapture(index===1?1:0);
-  window.showFilmShelf(index===3);
-  one('.hero').dataset.stage=String(index===1?1:0);
-  one('#headline').innerHTML=index===1?'放低视角，<br>看见不同。':'把日常，<br>拍成胶片。';
-  one('#mode').textContent=index===1?'WAIST LEVEL / 腰平取景':'VIEWFINDER / 外屏横拍';
-  one('#kf-wall-title').textContent=index===2?'打开胶卷仓。':'今天，装哪一卷？';
-  one('#sceneName').textContent=label;
-  [...track.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(index===i)));
-  one('#prev').disabled=index===0;
-  one('#next').disabled=index===scenes.length-1;
-  const nav=one('.top nav').children;
-  [...nav].forEach((a,i)=>{if(i===(index<2?0:index<6?1:2))a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')});
-  if(previous!==-1)history.replaceState(null,'','#'+id);
+  shared.style.width = photoPath[0].w + 'px';
+  shared.style.height = photoPath[0].h + 'px';
 }
-function animateSharedPhoto(toWall) {
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-  const print=one('.kf-daily-photo'), tile=one('.kw-lead img');
-  const from=(toWall?print:tile).getBoundingClientRect();
-  const to=(toWall?tile:print).getBoundingClientRect();
-  const copy=print.cloneNode();
-  copy.alt='';
-  Object.assign(copy.style,{position:'fixed',zIndex:3,pointerEvents:'none',objectFit:'cover',left:from.x+'px',top:from.y+'px',width:from.width+'px',height:from.height+'px'});
-  document.body.append(copy);
-  const move=copy.animate([{}, {left:to.x+'px',top:to.y+'px',width:to.width+'px',height:to.height+'px',opacity:0}],{duration:650,easing:'cubic-bezier(.22,.75,.23,1)',fill:'forwards'});
-  move.onfinish=()=>copy.remove();
+function movePrint(p) {
+  const traveling = p > 0 && p < 1;
+  shared.hidden = !traveling;
+  dailyPhoto.style.opacity = tile.style.opacity = traveling ? '0' : '1';
+  if (!traveling) return;
+  if (!shared.hasAttribute('src')) shared.src = dailyPhoto.src;
+  const [a,b] = photoPath;
+  const mix = key => a[key] + (b[key] - a[key])*p;
+  shared.style.transform = `translate(${mix('x')-a.w/2}px,${mix('y')-a.h/2}px) rotate(${1.6-6.6*p}deg) scale(${mix('w')/a.w},${mix('h')/a.h})`;
 }
-window.showScene=showScene;
-function fromHash(){let index=scenes.findIndex(s=>s[0]===location.hash.slice(1));showScene(Math.max(0,index))}
-one('#next').onclick=()=>showScene(current+1);
-one('#prev').onclick=()=>showScene(current-1);
-document.querySelectorAll('.top a').forEach(a=>a.onclick=e=>{e.preventDefault();showScene(scenes.findIndex(s=>'#'+s[0]===a.hash))});
-window.addEventListener('hashchange',fromHash);
-fromHash();
-const modalOpen=()=>!!document.querySelector('dialog[open]');
-let wheelSum=0,lastWheel=0,lastTurn=-Infinity,consumed=false;
-window.addEventListener('wheel',e=>{
-  if(modalOpen()||e.ctrlKey||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;
-  e.preventDefault();
-  const now=performance.now();
-  if(now-lastWheel>170){wheelSum=0;consumed=false}
-  lastWheel=now;
-  wheelSum+=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?innerHeight:1);
-  if(!consumed&&Math.abs(wheelSum)>=24&&now-lastTurn>350){
-    consumed=true;lastTurn=now;showScene(current+Math.sign(wheelSum));
+function setScene(index) {
+  current = index;
+  document.body.dataset.scene = ids[index];
+  panels.forEach(panel => panel.inert = panel !== panels[index]);
+  const waist = Number(index === 1);
+  window.kocoCapture(waist);
+  one('.hero').dataset.stage = waist;
+  one('#headline').innerHTML = t('hero'+waist);
+  one('#mode').textContent = t('mode'+waist);
+  window.showFilmShelf(index === 3);
+  one('#kf-wall-title').textContent = t(index === 3 ? 'wallTitle' : 'openTitle');
+  one('#sceneName').textContent = t(ids[index]);
+  [...one('.track').children].forEach((b,i) => b.setAttribute('aria-pressed', String(i === index)));
+  one('#prev').disabled = index === 0;
+  one('#next').disabled = index === ids.length-1;
+  document.querySelectorAll('.top nav a').forEach((a,i) => {
+    if (i === (index < 2 ? 0 : index < 6 ? 1 : 2)) a.setAttribute('aria-current','location');
+    else a.removeAttribute('aria-current');
+  });
+}
+const uniquePanels = [...new Set(panels)];
+function render() {
+  const distance = Math.max(0, scrollY / segmentHeight);
+  const i = Math.min(ids.length-1, Math.floor(distance));
+  const prev = Math.max(0,i-1);
+  const p = reduced.matches || !i ? 1 : clamp((distance-i)/finish);
+  if (i !== preparedSegment) {
+    preparedSegment = i;
+    prepare(prev);
+    prepare(i);
+    prepare(i+1);
   }
-},{passive:false});
-let start=null;
-window.addEventListener('touchstart',e=>{start=e.touches.length===1&&!modalOpen()?[e.touches[0].clientX,e.touches[0].clientY]:null},{passive:true});
-window.addEventListener('touchend',e=>{
-  if(!start||modalOpen())return;
-  const dx=e.changedTouches[0].clientX-start[0],dy=e.changedTouches[0].clientY-start[1];start=null;
-  if(Math.abs(dy)>38&&Math.abs(dy)>Math.abs(dx))showScene(current-Math.sign(dy));
+  const active = p < .5 ? prev : i;
+  if (active !== current) {
+    const navigating = current >= 0;
+    setScene(active);
+    if (navigating && location.hash !== '#' + ids[active]) {
+      history.replaceState({scene:active},'', '#' + ids[active]);
+    }
+  }
+
+  const outgoing = 1 - interval(p, 0, .5);
+  const incoming = interval(p, .5, 1);
+  for (const panel of uniquePanels) {
+    const alpha = panel === panels[i] && panel === panels[prev] ? 1 :
+      panel === panels[i] ? incoming : panel === panels[prev] ? outgoing : 0;
+    panel.classList.toggle('visible',alpha > 0);
+    panel.style.opacity = alpha;
+  }
+  const titleOpacity = p < .5 ? 1-interval(p,.05,.42) : interval(p,.55,.9);
+  for (const h of new Set(headings)) h.style.opacity = h === headings[active] ? titleOpacity : 0;
+  stage.style.setProperty('--camera-progress',reduced.matches ? 1 : clamp(distance/finish));
+  stage.style.setProperty('--fold',i === 1 ? p : Number(i > 1));
+  stage.style.setProperty('--door',i === 2 ? interval(p,.24,1) : Number(i > 2));
+  stage.style.setProperty('--shelf',i === 3 ? p : Number(i > 3));
+  stage.style.setProperty('--case-opacity',i === 3 ? outgoing : Number(i < 3));
+  stage.style.setProperty('--shelf-opacity',i === 3 ? incoming : Number(i > 3));
+  stage.style.setProperty('--comparison',i === 4 ? interval(p,.25,.96) : 1);
+  movePrint(i === 6 ? p : 0);
+}
+let pending = false;
+function schedule() {
+  if (pending) return;
+  pending = true;
+  requestAnimationFrame(() => {pending = false; render();});
+}
+function land(i) {
+  prepare(i);
+  scrollTo({top:Math.ceil((i + finish)*segmentHeight),behavior:'instant'});
+  render();
+}
+function showScene(i) {
+  if (!ids[i]) return;
+  const hash = '#' + ids[i];
+  if (location.hash !== hash || current !== i) {
+    history.replaceState({y:scrollY},'', '#' + ids[current]);
+    history.pushState({scene:i},'',hash);
+  }
+  land(i);
+}
+window.showScene = showScene;
+function restore() {
+  if (Number.isFinite(history.state?.y)) {
+    scrollTo({top:history.state.y,behavior:'instant'});
+  } else {
+    const i = ids.indexOf(location.hash.slice(1));
+    if (i >= 0) land(i);
+  }
+  render();
+}
+one('#next').onclick = () => showScene(current+1);
+one('#prev').onclick = () => showScene(current-1);
+document.querySelectorAll('.top a').forEach(a => a.onclick = event => {
+  if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  showScene(ids.indexOf(a.hash.slice(1)));
 });
-window.addEventListener('touchcancel',()=>start=null);
-window.addEventListener('keydown',e=>{
-  if(modalOpen()||e.altKey||e.metaKey||e.ctrlKey)return;
-  const next=['ArrowDown','PageDown'],prev=['ArrowUp','PageUp'];
-  if(next.includes(e.key)||prev.includes(e.key)){e.preventDefault();if(!e.repeat)showScene(current+(next.includes(e.key)?1:-1))}
+history.scrollRestoration = 'manual';
+window.addEventListener('popstate',restore);
+window.addEventListener('hashchange',restore);
+window.addEventListener('scroll',schedule,{passive:true});
+window.addEventListener('resize',() => {measure(); schedule();});
+reduced.addEventListener('change',schedule);
+function translate() {
+  document.documentElement.lang = language;
+  localize();
+  window.translateFilm();
+  if (current >= 0) setScene(current);
+  measure();
+}
+one('#language').onclick = () => {
+  language = language === 'en' ? 'zh-Hans' : 'en';
+  try {localStorage.setItem('koco-language',language);} catch {}
+  translate();
+  render();
+};
+one('#info').onclick = () => one('#infoPanel').showModal();
+document.querySelectorAll('[data-download]').forEach(button => button.onclick = () => {
+  if (APP_STORE_URL) location.assign(APP_STORE_URL);
+  else one('#downloadPanel').showModal();
 });
-document.querySelectorAll('[data-download]').forEach(b=>b.onclick=()=>one('#downloadPanel').showModal());
-one('#info').onclick=()=>one('#infoPanel').showModal();
+translate();
+restore();

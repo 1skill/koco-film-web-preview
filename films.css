@@ -72,7 +72,7 @@
  .kf-case,.kf-shelf,#films .kf-stock{transition:none!important}
  .kf-door{transform:none}
 }
-.kf-cavity{background:#201f1b url("assets/films/upright_door_open.webp") right center / 165% 108% no-repeat}
+.kf-case.prepared .kf-cavity{background:#201f1b url("assets/films/upright_door_open.webp") right center / 165% 108% no-repeat}
 .kf-shelf{position:relative;isolation:isolate}
-.kf-shelf::after{content:"";position:absolute;left:5%;right:5%;bottom:2.2rem;height:9px;z-index:-1;background:url("assets/films/ledge.webp") center / 100% 100% no-repeat;filter:brightness(.68) drop-shadow(0 5px 7px #0008)}
+.kf-shelf.prepared::after{content:"";position:absolute;left:5%;right:5%;bottom:2.2rem;height:9px;z-index:-1;background:url("assets/films/ledge.webp") center / 100% 100% no-repeat;filter:brightness(.68) drop-shadow(0 5px 7px #0008)}
 @media(max-width:700px){.kf-shelf::after{left:0;right:0;bottom:2.55rem;height:6px}}
