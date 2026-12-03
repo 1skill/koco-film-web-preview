@@ -1,0 +1,42 @@
+#capture{position:absolute;inset:0;isolation:isolate;overflow:hidden;pointer-events:none;--kc-scene:url('assets/capture/street.webp')}
+#capture.kc-waist{--kc-scene:url('assets/capture/waist.webp')}
+.kc-bg,.kc-shade{position:absolute;inset:0;pointer-events:none}
+.kc-bg{background-size:cover;background-position:center 56%;filter:blur(7px) saturate(.83);transform:scale(1.04)}
+.kc-bg-eye{background-image:url('assets/capture/street.webp')}
+.kc-bg-low{background-image:url('assets/capture/waist.webp');opacity:0;transition:opacity .65s}
+.kc-waist .kc-bg-low{opacity:1}
+.kc-shade{background:linear-gradient(90deg,rgba(20,15,8,.83) 0%,rgba(31,19,11,.63) 30%,rgba(32,22,12,.21) 65%,rgba(23,17,12,.26) 100%),linear-gradient(0deg,rgba(10,9,7,.57),transparent 38%,transparent 80%,rgba(14,11,9,.28))}
+.kc-product{position:absolute;left:71%;top:53%;transform:translate(-50%,-50%);width:min(44vw,710px,68svh);display:grid;justify-items:center;gap:clamp(15px,3vh,30px)}
+.kc-visual{position:relative;width:100%;aspect-ratio:1.45;display:grid;place-items:center;perspective:1100px}
+.kc-duo,.kc-iphone{position:absolute;transition:transform .72s cubic-bezier(.23,.78,.28,1),opacity .36s ease}
+.kc-duo{width:100%;aspect-ratio:1200/825;transform:perspective(1200px) rotateY(-5deg) rotateZ(-3deg);filter:drop-shadow(0 21px 19px #10080066)}
+.kc-lid,.kc-deck,.kc-iphone{box-sizing:border-box;border:1px solid #a4a5a1;background:linear-gradient(140deg,#c5c6c2,#676966 15%,#20211f 48%,#878783 82%,#222321);box-shadow:inset 1px 2px 2px #e3e4dcaa,inset -3px -2px 3px #080907,1px 3px 0 #383735,2px 6px 3px #131411;color:#fff}
+.kc-lid,.kc-deck{position:absolute;width:100%;height:100%;border-radius:7% / 10%;padding:1.1%;overflow:hidden}
+.kc-lid{z-index:1}
+.kc-exterior,.kc-deck-screen,.kc-iphone-screen{position:relative;width:100%;height:100%;border-radius:6% / 9%;overflow:hidden;background:url('assets/capture/outer.webp') center/100% 100%}
+.kc-photo{position:absolute;background-image:var(--kc-scene);background-size:cover;background-position:center;overflow:hidden}
+.kc-eye-window{left:16.65%;top:29.8%;width:45.8%;height:46%;border-radius:4%}
+.kc-deck{top:100%;transform:perspective(900px) rotateX(-89deg);transform-origin:top center;opacity:0;transition:transform .7s,opacity .35s;border-radius:5% / 8%}
+.kc-deck-screen{background-image:url('assets/capture/deck.webp')}
+.kc-low-window{left:4.22%;top:13.88%;height:71.3%;width:75.1%;border-radius:2%}
+.kc-waist .kc-duo{transform:translateY(-21%) perspective(950px) rotateY(-10deg) rotateZ(-3deg) scale(.79)}
+.kc-waist .kc-deck{transform:perspective(850px) rotateX(59deg);opacity:1}
+.kc-iphone{height:115%;aspect-ratio:360/782;padding:1%;border-radius:15% / 7%;opacity:0;transform:scale(.84) translateY(6%);filter:drop-shadow(0 15px 12px #150e0977)}
+.kc-iphone-screen{background-image:url('assets/capture/iphone.webp');border-radius:13% / 6%}
+.kc-phone-window{left:5.2%;top:9.1%;width:89.6%;height:38.6%;border-radius:6%}
+.kc-normal .kc-duo{opacity:0;transform:scale(.85) rotateY(-12deg)}
+.kc-normal .kc-iphone{opacity:1;transform:translateY(-3%) rotateZ(3deg)}
+.kc-normal .kc-device-switch{transform:translateY(12px)}
+.kc-device-switch{pointer-events:auto;z-index:2;display:inline-flex;align-items:center;justify-content:center;gap:.65rem;min-height:42px;padding:.5rem .92rem;border:1px solid #ffffff66;border-radius:99px;background:#1e1d1aa8;backdrop-filter:blur(8px);color:#fff;font:500 14px/1.1 system-ui,sans-serif;cursor:pointer;transition:background .2s}
+.kc-device-switch:hover,.kc-device-switch:focus-visible{background:#191814e6}
+.kc-device-switch:focus-visible{outline:2px solid white;outline-offset:3px}
+.kc-phone-icon{display:inline-block;width:9px;height:14px;border:1.4px solid currentColor;border-radius:3px;box-sizing:border-box}
+.kc-switch-icon{font-size:19px;line-height:1;color:#efcd78}
+@media(max-width:760px) and (orientation:portrait){
+ .kc-product{left:50%;top:65%;width:min(86vw,50svh);gap:14px}
+ .kc-shade{background:linear-gradient(180deg,#211506ab 0%,#27190e85 36%,#25170d60 70%,#140f0bc2)}
+ .kc-bg{background-position:61% 50%;filter:blur(5px) saturate(.78)}
+ .kc-device-switch{min-height:40px}
+}
+@media(max-height:520px) and (orientation:landscape){.kc-product{width:min(40vw,75svh);gap:10px}.kc-device-switch{min-height:36px}}
+@media(prefers-reduced-motion:reduce){#capture *{transition:none!important}}

@@ -1,0 +1,32 @@
+#community {
+  background: #edede7;
+  color: #20221f;
+  overflow: clip;
+}
+#community .kw-wrap { max-width: 1540px; margin-inline: auto; padding: clamp(64px, 8vw, 130px) clamp(22px, 5vw, 80px) 52px; }
+#community .kw-intro { display: flex; justify-content: space-between; align-items: flex-end; padding-bottom: clamp(44px, 5vw, 76px); gap: 1.5rem; }
+#community .kw-topic { order: 2; margin: 0 0 .3em; font-size: .88rem; font-weight: 550; letter-spacing: .12em; }
+#community .kw-topic span { color: #8b8e80; margin-inline: .25em; }
+#community h2 { margin: 0; font-size: clamp(2.75rem, 5.5vw, 5.8rem); line-height: 1.12; letter-spacing: -.065em; font-weight: 610; color: inherit; }
+#community .kw-wall { display: grid; grid-template-columns: 1fr 1.35fr 1fr; column-gap: clamp(18px, 2.8vw, 50px); row-gap: clamp(14px, 1.6vw, 28px); align-items: start; }
+#community .kw-frame { margin: 0; min-width: 0; position: relative; transform: translateY(var(--kw-offset, 0px)); opacity: var(--kw-visibility, 1); }
+#community .kw-frame img { display: block; width: 100%; height: auto; aspect-ratio: 3/2; }
+#community figcaption { margin-top: 9px; letter-spacing: .07em; font-size: .88rem; color: #40433c; }
+#community .kw-lead { grid-column: 2; grid-row: 1; z-index: 1; opacity: 1; transform: scale(var(--kw-scale,1)); }
+#community .kw-crossing { grid-column: 1; grid-row: 1; margin-top: 14%; }
+#community .kw-blue-stairs { grid-column: 3; grid-row: 1; margin-top: 24%; }
+#community .kw-bus-stop { grid-column: 1; grid-row: 2; }
+#community .kw-night-window { grid-column: 2; grid-row: 2 / span 2; margin-top: 10%; }
+#community .kw-red-car { grid-column: 3; grid-row: 2; margin-top: 8%; }
+#community .kw-narrow-street { grid-column: 1; grid-row: 3; width: 85%; justify-self: end; }
+#community .kw-credit { text-align: right; margin: 32px 0 0; color: #555950; font-size: .8125rem; }
+@media(max-width: 680px) {
+  #community .kw-wrap { padding: 70px 20px 32px; }
+  #community .kw-intro { display: block; padding-bottom: 32px; }
+  #community .kw-topic { margin-bottom: 14px; }
+  #community .kw-wall { grid-template-columns: 1fr 1fr; gap: 20px 12px; }
+  #community .kw-wall .kw-frame { grid-column: auto; grid-row: auto; width: auto; justify-self: stretch; margin: 0; }
+  #community .kw-wall .kw-lead { grid-column: 1 / -1; transform: none; }
+  #community figcaption { font-size: .8125rem; margin-top: 6px; }
+  #community .kw-credit { text-align: left; margin-top: 28px; }
+}
