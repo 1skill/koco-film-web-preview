@@ -28,7 +28,7 @@ const markers = ids.map((id,i) => {
   marker.dataset.index = i;
   const anchor = document.createElement('span');
   anchor.id = id;
-  anchor.style.top = (finish * 100) + '%';
+  anchor.style.top = (finish * 150) + 'svh';
   marker.append(anchor);
   one('#segments').append(marker);
   const button = document.createElement('button');
@@ -37,7 +37,7 @@ const markers = ids.map((id,i) => {
   one('.track').append(button);
   return marker;
 });
-const imageGroups = [null,null,'.kf-case,.kf-cover,[data-roll=porto400]', '.kf-case,.kf-cover,[data-roll=porto400]', '.kf-shelf','.kf-pair','#panel-film-access .kf-print','#panel-film-ownership .kf-print','.kw-wall'];
+const imageGroups = [null,null,'.kf-case,.kf-cover,[data-roll=porto400]', '.kf-case,.kf-cover,[data-roll=porto400]', '.kf-shelf','.kf-pair','#panel-film-access .kf-print','#panel-film-ownership .kf-print',null];
 const decodedCapture = new Set();
 function decodeCapture(names, priority) {
   for (const name of names) {
@@ -91,16 +91,44 @@ const insertPhoto = one('#panel-film-ownership .kf-daily-photo');
 const scroller = one('.kf-scroll');
 const rack = one('.kf-shelf');
 function centerShelf() { scroller.scrollLeft = (rack.offsetWidth - scroller.clientWidth)/2; }
-const tile = one('.kw-lead img');
+const wall = one('.kw-wall');
+const tile = one('#wall-bicycle');
+let travel = 0;
+let wallTiles = [];
+function drawWall(distance) {
+  let x = Math.min(travel, Math.max(0,(distance - (8 + finish)) * segmentHeight));
+  if (reduced.matches && x < travel) {
+    x = Math.floor(x / stage.clientWidth) * stage.clientWidth;
+  }
+  wall.style.transform = 'translateX(' + -x + 'px)';
+  if (distance < 7) return;
+  const margin = stage.clientWidth * .5;
+  for (const {img,left,right} of wallTiles) {
+    if (img.dataset.src && right >= x-margin && left <= x+stage.clientWidth+margin) {
+      img.src = img.dataset.src;
+      delete img.dataset.src;
+    }
+  }
+}
+const theater = one('.kf-theater');
+new ResizeObserver(() => {
+  const stockHeight = one('[data-roll=porto400] img').offsetHeight;
+  if (stockHeight) theater.style.setProperty('--can-zoom',one('.kf-case').offsetHeight * .77 / stockHeight);
+}).observe(theater);
 function measure() {
   segmentHeight = markers[0].getBoundingClientRect().height;
   const origin = stage.getBoundingClientRect();
   if (current !== 4) centerShelf();
-  photoPath = [dailyPhoto,insertPhoto,tile].map((img,i) => {
+  wall.style.transform = '';
+  travel = Math.max(0,wall.offsetWidth - stage.clientWidth);
+  stage.parentElement.style.setProperty('--wall-travel',travel + 'px');
+  wallTiles = [...wall.querySelectorAll('img')].map(img => ({
+    img,left:img.offsetLeft,right:img.offsetLeft+img.offsetWidth
+  }));
+  photoPath = [dailyPhoto,insertPhoto,tile].map(img => {
     const box = img.getBoundingClientRect();
-    const scale = i === 2 ? 1.06 : 1;
     return {x:box.x + box.width/2 - origin.x, y:box.y + box.height/2 - origin.y,
-      w:img.offsetWidth * scale, h:img.offsetHeight * scale};
+      w:img.offsetWidth, h:img.offsetHeight};
   });
 }
 function movePrint(i,p) {
@@ -114,7 +142,7 @@ function movePrint(i,p) {
   const mix = key => a[key] + (b[key] - a[key])*p;
   shared.style.width = mix('w') + 'px';
   shared.style.height = mix('h') + 'px';
-  shared.style.transform = `translate(${mix('x') - mix('w')/2}px,${mix('y') - mix('h')/2}px) rotate(${1.6-(i === 8 ? 6.6*p : 0)}deg)`;
+  shared.style.transform = `translate(${mix('x') - mix('w')/2}px,${mix('y') - mix('h')/2}px) rotate(${1.6-(i === 8 ? 1.6*p : 0)}deg)`;
 }
 function setScene(index) {
   current = index;
@@ -172,6 +200,7 @@ function render() {
   stage.style.setProperty('--rack-alpha',interval(zoom,.18,.95));
   stage.style.setProperty('--case-fade',interval(zoom,0,.48));
   if (i < 4 || (i === 4 && p < 1)) centerShelf();
+  drawWall(distance);
   movePrint(i,i === 7 || i === 8 ? p : 0);
 }
 let pending = false;

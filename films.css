@@ -58,3 +58,26 @@
 .kf-pair img{pointer-events:none}
 #panel-film-wall{display:grid;justify-items:center;grid-template: minmax(0,1fr) auto minmax(0,.65fr)/100%}
 .kf-head{align-self:end}.kf-instruction{align-self:start}
+
+/* Reserve the heading and action rows throughout the hinge movement. */
+#films>#panel-film-wall{padding-block:calc(var(--top) + 6px) calc(var(--bottom) + 6px);row-gap:8px}
+#panel-film-wall{grid-template-rows:auto minmax(0,1fr) auto;align-content:center}
+.kf-theater{height:100%;max-height:74svh;overflow:hidden;container-type:size}
+.kf-case,.kf-cover{
+  --body-height:min(65svh,94cqh,76cqw);
+  height:var(--body-height);
+  left:calc(50% + (1 - var(--shelf,0))*7%);
+  top:calc(50% - var(--shelf,0)*(13% + 8.5px));
+}
+.kf-cover{perspective:8000px}
+.kf-shelf{
+  translate:calc((1 - var(--shelf,0))*7cqw) calc((1 - var(--shelf,0))*(13% + 8.5px));
+  transform:scale(calc(1 + (1 - var(--shelf,0))*(var(--can-zoom,3.1) - 1)));
+}
+.kf-print{width:fit-content;max-width:100%;justify-self:center;padding:clamp(8px,1vw,16px)}
+.kf-daily-photo{--print-height:min(52svh,49vw);aspect-ratio:934/1400;width:calc(var(--print-height) * 934 / 1400);max-width:100%;height:var(--print-height);object-fit:contain}
+.kf-print figcaption{gap:1em}
+@media(max-width:760px) and (orientation:portrait){
+  #panel-film-wall{grid-template-rows:auto minmax(0,58svh) auto}
+  .kf-daily-photo{--print-height:min(32svh,63vw)}
+}

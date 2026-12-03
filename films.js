@@ -16,7 +16,7 @@
     return `<button class="kf-stock" type="button" data-roll="${id}">${can(id)}<span data-text="${id}"></span>${badge}</button>`;
   }
   function print(withRoll) {
-    return `<figure class="kf-print">${image('community/lead.jpg','kf-daily-photo')}<figcaption><i data-text="golden200"></i><span data-text="negative"></span></figcaption>${withRoll ? can('golden200') : ''}</figure>`;
+    return `<figure class="kf-print">${image('community/blue/bicycle.jpg','kf-daily-photo')}<figcaption><i data-text="golden200"></i><span data-text="negative"></span></figcaption>${withRoll ? can('golden200') : ''}</figure>`;
   }
   mount.innerHTML = `
     <section id="panel-film-wall" aria-labelledby="kf-wall-title">
@@ -48,7 +48,7 @@
         <ul>${[1,2,3,4].map(i=>`<li data-text="own${i}"></li>`).join('')}</ul>
       </article>${print(false)}
     </section>`;
-  for (const img of mount.querySelectorAll('.kf-daily-photo')) img.dataset.alt = 'leadAlt';
+  for (const img of mount.querySelectorAll('.kf-daily-photo')) img.dataset.alt = 'blue_bicycle';
   const shelf = mount.querySelector('.kf-shelf');
   const scroller = shelf.parentElement;
   const door = mount.querySelector('.kf-cover');
